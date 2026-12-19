@@ -82,7 +82,8 @@ export async function initPlatform(_mode, events) {
     ready() {
       if (!storageAvailable) return;
       load = send('VKWebAppStorageGet', { keys: [progressKey] }).then(({ keys }) => {
-        const value = keys?.find(({ key }) => key === progressKey)?.value;
+        if (!Array.isArray(keys)) return; // A malformed reply is not confirmation of an empty save.
+        const value = keys.find(({ key }) => key === progressKey)?.value;
         if (value) {
           sentValue = value;
           events.onCloud(JSON.parse(value));
